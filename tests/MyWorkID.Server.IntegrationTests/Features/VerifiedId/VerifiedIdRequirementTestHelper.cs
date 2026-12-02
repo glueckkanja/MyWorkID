@@ -33,11 +33,11 @@ namespace MyWorkID.Server.IntegrationTests.Features.VerifiedId
         {
             var settings = new Dictionary<string, string?>
             {
-                ["VerifiedIdRequirement:Enabled"] = enabled.ToString().ToLowerInvariant(),
+                ["VerifiedId:RequirementEnabled"] = enabled.ToString().ToLowerInvariant(),
             };
             if (validityInMinutes.HasValue)
             {
-                settings["VerifiedIdRequirement:ValidityInMinutes"] = validityInMinutes.Value.ToString(CultureInfo.InvariantCulture);
+                settings["VerifiedId:RequirementValidityInMinutes"] = validityInMinutes.Value.ToString(CultureInfo.InvariantCulture);
             }
             if (configureTargetSecurityAttribute)
             {

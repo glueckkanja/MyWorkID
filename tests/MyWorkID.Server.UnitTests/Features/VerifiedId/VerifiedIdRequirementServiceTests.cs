@@ -465,8 +465,8 @@ namespace MyWorkID.Server.UnitTests.Features.VerifiedId
         {
             var requirementOptions = Microsoft.Extensions.Options.Options.Create(new VerifiedIdRequirementOptions
             {
-                Enabled = enabled,
-                ValidityInMinutes = validityInMinutes,
+                RequirementEnabled = enabled,
+                RequirementValidityInMinutes = validityInMinutes,
             });
             var verifiedIdOptions = Microsoft.Extensions.Options.Options.Create(new VerifiedIdOptions
             {
