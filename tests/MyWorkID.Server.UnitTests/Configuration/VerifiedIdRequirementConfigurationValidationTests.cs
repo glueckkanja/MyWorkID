@@ -40,8 +40,8 @@ namespace MyWorkID.Server.UnitTests.Configuration
 
             var options = serviceProvider.GetRequiredService<IOptions<VerifiedIdRequirementOptions>>().Value;
 
-            Assert.False(options.Enabled);
-            Assert.Equal(0, options.ValidityInMinutes);
+            Assert.False(options.RequirementEnabled);
+            Assert.Equal(0, options.RequirementValidityInMinutes);
             Assert.True(options.RequiresVerificationPerAction);
             Assert.Equal(TimeSpan.FromMinutes(VerifiedIdRequirementOptions.PER_ACTION_VERIFICATION_WINDOW_IN_MINUTES), options.Validity);
         }
@@ -50,16 +50,16 @@ namespace MyWorkID.Server.UnitTests.Configuration
         public void ConfiguredSection_BindsEnabledAndValidity()
         {
             var configurationData = TestConfigurationSection.Create(
-                ("VerifiedIdRequirement:Enabled", "true"),
-                ("VerifiedIdRequirement:ValidityInMinutes", "90")
+                ("VerifiedId:RequirementEnabled", "true"),
+                ("VerifiedId:RequirementValidityInMinutes", "90")
             ).ToKeyValuePairs();
             ServiceProvider serviceProvider = ConfigurationTestsHelper
                 .ConfigureOptions<VerifiedIdRequirementOptions>(configurationData, VerifiedIdRequirementOptions.SectionName, sectionRequired: false);
 
             var options = serviceProvider.GetRequiredService<IOptions<VerifiedIdRequirementOptions>>().Value;
 
-            Assert.True(options.Enabled);
-            Assert.Equal(90, options.ValidityInMinutes);
+            Assert.True(options.RequirementEnabled);
+            Assert.Equal(90, options.RequirementValidityInMinutes);
             Assert.False(options.RequiresVerificationPerAction);
             Assert.Equal(TimeSpan.FromMinutes(90), options.Validity);
         }
@@ -76,23 +76,23 @@ namespace MyWorkID.Server.UnitTests.Configuration
                 },
                 {
                     TestConfigurationSection.Create(
-                        ("VerifiedIdRequirement:Enabled", "false")
+                        ("VerifiedId:RequirementEnabled", "false")
                     ),
                     null,
                     null
                 },
                 {
                     TestConfigurationSection.Create(
-                        ("VerifiedIdRequirement:Enabled", "true"),
-                        ("VerifiedIdRequirement:ValidityInMinutes", "1")
+                        ("VerifiedId:RequirementEnabled", "true"),
+                        ("VerifiedId:RequirementValidityInMinutes", "1")
                     ),
                     null,
                     null
                 },
                 {
                     TestConfigurationSection.Create(
-                        ("VerifiedIdRequirement:Enabled", "true"),
-                        ("VerifiedIdRequirement:ValidityInMinutes", "10080")
+                        ("VerifiedId:RequirementEnabled", "true"),
+                        ("VerifiedId:RequirementValidityInMinutes", "10080")
                     ),
                     null,
                     null
@@ -100,25 +100,25 @@ namespace MyWorkID.Server.UnitTests.Configuration
                 // 0 requires a verification for every action
                 {
                     TestConfigurationSection.Create(
-                        ("VerifiedIdRequirement:Enabled", "true"),
-                        ("VerifiedIdRequirement:ValidityInMinutes", "0")
+                        ("VerifiedId:RequirementEnabled", "true"),
+                        ("VerifiedId:RequirementValidityInMinutes", "0")
                     ),
                     null,
                     null
                 },
                 {
                     TestConfigurationSection.Create(
-                        ("VerifiedIdRequirement:ValidityInMinutes", "-1")
+                        ("VerifiedId:RequirementValidityInMinutes", "-1")
                     ),
                     typeof(OptionsValidationException),
-                    "The field 'ValidityInMinutes' must be zero or a positive number of minutes."
+                    "The field 'RequirementValidityInMinutes' must be zero or a positive number of minutes."
                 },
                 {
                     TestConfigurationSection.Create(
-                        ("VerifiedIdRequirement:ValidityInMinutes", "-5")
+                        ("VerifiedId:RequirementValidityInMinutes", "-5")
                     ),
                     typeof(OptionsValidationException),
-                    "The field 'ValidityInMinutes' must be zero or a positive number of minutes."
+                    "The field 'RequirementValidityInMinutes' must be zero or a positive number of minutes."
                 }
             };
         }
