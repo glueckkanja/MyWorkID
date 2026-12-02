@@ -31,7 +31,7 @@
         public const string ERROR_MISSING_OR_INVALID_SETTINGS_VERIFIED_ID =
             "Missing or invalid configuration for VerifiedId.";
         public const string ERROR_MISSING_OR_INVALID_SETTINGS_VERIFIED_ID_REQUIREMENT =
-            "VerifiedIdRequirement is enabled but VerifiedId:TargetSecurityAttributeSet / VerifiedId:TargetSecurityAttribute are not configured.";
+            "VerifiedId:RequirementEnabled is true but VerifiedId:TargetSecurityAttributeSet / VerifiedId:TargetSecurityAttribute are not configured.";
         public const string ERROR_VERIFIED_ID_VERIFICATION_REQUIRED =
             "This action requires a recent identity verification. Please validate your identity via Verified ID and try again.";
         public const string ERROR_VERIFIED_ID_VERIFICATION_EXPIRED =

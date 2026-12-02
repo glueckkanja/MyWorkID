@@ -57,13 +57,13 @@ namespace MyWorkID.Server.Features.VerifiedId
         }
 
         /// <inheritdoc/>
-        public bool IsEnabled => _requirementOptions.Enabled;
+        public bool IsEnabled => _requirementOptions.RequirementEnabled;
 
         /// <inheritdoc/>
         public TimeSpan Validity => _requirementOptions.Validity;
 
         /// <inheritdoc/>
-        public int ValidityInMinutes => _requirementOptions.ValidityInMinutes;
+        public int ValidityInMinutes => _requirementOptions.RequirementValidityInMinutes;
 
         /// <inheritdoc/>
         public bool RequiresVerificationPerAction =>

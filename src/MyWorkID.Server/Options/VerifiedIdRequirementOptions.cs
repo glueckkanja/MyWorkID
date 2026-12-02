@@ -9,11 +9,11 @@ namespace MyWorkID.Server.Options
     /// </summary>
     public class VerifiedIdRequirementOptions : BaseOptions
     {
-        public const string SectionName = "VerifiedIdRequirement";
+        public const string SectionName = "VerifiedId";
 
         /// <summary>
         /// How long (in minutes) a verification can be used for a single action when
-        /// <see cref="ValidityInMinutes"/> is not configured or <c>0</c>. Leaves enough time to finish the
+        /// <see cref="RequirementValidityInMinutes"/> is not configured or <c>0</c>. Leaves enough time to finish the
         /// action after the face check, e.g. to type a new password or complete a Conditional Access step-up.
         /// </summary>
         public const int PER_ACTION_VERIFICATION_WINDOW_IN_MINUTES = 10;
@@ -22,7 +22,7 @@ namespace MyWorkID.Server.Options
         /// Enables the requirement. When <c>false</c> (default) sensitive actions behave exactly as
         /// before and do not depend on a Verified ID verification.
         /// </summary>
-        public bool Enabled { get; set; }
+        public bool RequirementEnabled { get; set; }
 
         /// <summary>
         /// How long (in minutes) a successful Verified ID verification counts as recent.
@@ -34,15 +34,15 @@ namespace MyWorkID.Server.Options
         [Range(
             0,
             int.MaxValue,
-            ErrorMessage = "The field 'ValidityInMinutes' must be zero or a positive number of minutes."
+            ErrorMessage = "The field 'RequirementValidityInMinutes' must be zero or a positive number of minutes."
         )]
-        public int ValidityInMinutes { get; set; }
+        public int RequirementValidityInMinutes { get; set; }
 
         /// <summary>
         /// <c>true</c> if no validity window is configured, so a verification unlocks only a single action and
         /// must be used within <see cref="PER_ACTION_VERIFICATION_WINDOW_IN_MINUTES"/>.
         /// </summary>
-        public bool RequiresVerificationPerAction => ValidityInMinutes == 0;
+        public bool RequiresVerificationPerAction => RequirementValidityInMinutes == 0;
 
         /// <summary>
         /// How long a verification counts as recent as a <see cref="TimeSpan"/>: the configured validity, or the
@@ -52,7 +52,7 @@ namespace MyWorkID.Server.Options
             TimeSpan.FromMinutes(
                 RequiresVerificationPerAction
                     ? PER_ACTION_VERIFICATION_WINDOW_IN_MINUTES
-                    : ValidityInMinutes
+                    : RequirementValidityInMinutes
             );
     }
 }
