@@ -77,7 +77,11 @@ namespace MyWorkID.Server.Features.GenerateTap.Commands
                 );
             }
             return TypedResults.Ok(
-                new GenerateTapResponse(tapResponse.Id, tapResponse.TemporaryAccessPass)
+                new GenerateTapResponse(
+                    tapResponse.Id,
+                    tapResponse.TemporaryAccessPass,
+                    tapResponse.LifetimeInMinutes
+                )
             );
         }
     }
