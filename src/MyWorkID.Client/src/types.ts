@@ -49,6 +49,7 @@ export type TapState =
       id: string;
       password: string;
       lifetimeInMinutes?: number;
+      issuedAtInMilliseconds: number;
     };
 
 export type DismissUserRiskPanelProps = {
