@@ -14,10 +14,18 @@ namespace MyWorkID.Server.Features.GenerateTap.Entities
         [JsonPropertyName("temporaryAccessPassword")]
         public string TemporaryAccessPassword { get; set; }
 
-        public GenerateTapResponse(string temporaryAccessPassId, string temporaryAccessPassword)
+        [JsonPropertyName("lifetimeInMinutes")]
+        public int? LifetimeInMinutes { get; set; }
+
+        public GenerateTapResponse(
+            string temporaryAccessPassId,
+            string temporaryAccessPassword,
+            int? lifetimeInMinutes
+        )
         {
             TemporaryAccessPassId = temporaryAccessPassId;
             TemporaryAccessPassword = temporaryAccessPassword;
+            LifetimeInMinutes = lifetimeInMinutes;
         }
     }
 }
