@@ -20,6 +20,48 @@ const PANEL_DESCRIPTION =
 const PANEL_DESCRIPTION_WITH_PASS =
   "Use this code to sign in on your new device. Once expired, you can generate a new pass.";
 
+const PANEL_DESCRIPTION_WITH_EXPIRED_PASS =
+  "This code has expired and can no longer be used. Generate a new pass to sign in on your new device.";
+const REMAINING_LIFETIME_REFRESH_INTERVAL_IN_MILLISECONDS = 15_000;
+
+const formatLifetime = (lifetimeInMinutes: number) => {
+  if (lifetimeInMinutes === 1) {
+    return "1 minute";
+  }
+  if (lifetimeInMinutes % 60 === 0) {
+    const hours = lifetimeInMinutes / 60;
+    return hours === 1 ? "1 hour" : `${hours} hours`;
+  }
+  return `${lifetimeInMinutes} minutes`;
+};
+
+// The pass's clock starts when it is issued, so the text is derived from the remaining time
+// instead of the configured lifetime.
+const getPanelDescriptionWithPass = (
+  nowInMilliseconds: number,
+  issuedAtInMilliseconds: number,
+  lifetimeInMinutes?: number,
+) => {
+  if (!lifetimeInMinutes) {
+    return PANEL_DESCRIPTION_WITH_PASS;
+  }
+  const remainingInMilliseconds =
+    issuedAtInMilliseconds +
+    lifetimeInMinutes * 60_000 -
+    nowInMilliseconds;
+  if (remainingInMilliseconds <= 0) {
+    return PANEL_DESCRIPTION_WITH_EXPIRED_PASS;
+  }
+  const remainingInMinutes = Math.ceil(remainingInMilliseconds / 60_000);
+  return (
+    <>
+      Use this code to sign in on your new device. It is valid for{" "}
+      <strong>{formatLifetime(remainingInMinutes)}</strong>. Once expired, you
+      can generate a new pass.
+    </>
+  );
+};
+
 export const CreateTapPanel = memo(function CreateTapPanel({
   open,
   onClose,
@@ -36,6 +78,20 @@ export const CreateTapPanel = memo(function CreateTapPanel({
   // existing pass survives the round trip and can still be used or revoked afterwards.
   const [leavingForVerification, setLeavingForVerification] = useState(false);
   const { toastError, toastException } = useToast();
+
+  // Re-renders the remaining lifetime while a pass is shown, so the text never goes stale.
+  const [nowInMilliseconds, setNowInMilliseconds] = useState(() => Date.now());
+  const hasReadyTemporaryAccessPass = tap.status === "ready";
+  useEffect(() => {
+    if (!hasReadyTemporaryAccessPass) {
+      return;
+    }
+    setNowInMilliseconds(Date.now());
+    const intervalId = window.setInterval(() => {
+      setNowInMilliseconds(Date.now());
+    }, REMAINING_LIFETIME_REFRESH_INTERVAL_IN_MILLISECONDS);
+    return () => window.clearInterval(intervalId);
+  }, [hasReadyTemporaryAccessPass]);
 
   // Expects the caller to have set the "loading" state already. A failed request keeps the pass that
   // was shown before, because it has not been replaced.
@@ -60,7 +116,14 @@ export const CreateTapPanel = memo(function CreateTapPanel({
           password.trim().length > 0 &&
           !!id
         ) {
-          setTap({ status: "ready", id, password });
+          setTap({
+            status: "ready",
+            id,
+            password,
+            lifetimeInMinutes: result.data?.lifetimeInMinutes ?? undefined,
+            issuedAtInMilliseconds: Date.now(),
+          });
+          setNowInMilliseconds(Date.now());
           onCompleted?.();
         } else {
           restorePreviousTemporaryAccessPass();
@@ -97,12 +160,12 @@ export const CreateTapPanel = memo(function CreateTapPanel({
           setTap({ status: "empty" });
         } else {
           toastError();
-          setTap({ status: "ready", id: idToRevoke, password: tap.password });
+          setTap({ ...tap, id: idToRevoke });
         }
       })
       .catch((error) => {
         toastException(error);
-        setTap({ status: "ready", id: idToRevoke, password: tap.password });
+        setTap({ ...tap, id: idToRevoke });
       });
   };
 
@@ -260,9 +323,15 @@ export const CreateTapPanel = memo(function CreateTapPanel({
       open={open}
       title="Temporary Access Pass"
       subtitle={
-        tap.status === "ready" || tap.status === "revoking"
-          ? PANEL_DESCRIPTION_WITH_PASS
-          : PANEL_DESCRIPTION
+        tap.status === "ready"
+          ? getPanelDescriptionWithPass(
+              nowInMilliseconds,
+              tap.issuedAtInMilliseconds,
+              tap.lifetimeInMinutes,
+            )
+          : tap.status === "revoking"
+            ? PANEL_DESCRIPTION_WITH_PASS
+            : PANEL_DESCRIPTION
       }
       onClose={onClose}
     >
