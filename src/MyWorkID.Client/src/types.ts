@@ -148,7 +148,7 @@ export type SvgIconProps = ComponentPropsWithoutRef<"svg">;
 export type PanelProps = {
   open: boolean;
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 };

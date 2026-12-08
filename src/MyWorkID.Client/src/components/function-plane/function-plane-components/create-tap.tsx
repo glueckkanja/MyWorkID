@@ -53,7 +53,13 @@ const getPanelDescriptionWithPass = (
     return PANEL_DESCRIPTION_WITH_EXPIRED_PASS;
   }
   const remainingInMinutes = Math.ceil(remainingInMilliseconds / 60_000);
-  return `Use this code to sign in on your new device. It is valid for another ${formatLifetime(remainingInMinutes)}. Once expired, you can generate a new pass.`;
+  return (
+    <>
+      Use this code to sign in on your new device. It is valid for{" "}
+      <strong>{formatLifetime(remainingInMinutes)}</strong>. Once expired, you
+      can generate a new pass.
+    </>
+  );
 };
 
 export const CreateTapPanel = memo(function CreateTapPanel({
