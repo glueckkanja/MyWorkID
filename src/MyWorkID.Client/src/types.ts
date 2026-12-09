@@ -44,7 +44,14 @@ export type TapState =
   | { status: "empty" }
   | { status: "loading" }
   | { status: "revoking" }
-  | { status: "ready"; id: string; password: string };
+  | {
+      status: "ready";
+      id: string;
+      password: string;
+      lifetimeInMinutes?: number;
+      isUsableOnce?: boolean;
+      issuedAtInMilliseconds: number;
+    };
 
 export type DismissUserRiskPanelProps = {
   open: boolean;
@@ -142,7 +149,7 @@ export type SvgIconProps = ComponentPropsWithoutRef<"svg">;
 export type PanelProps = {
   open: boolean;
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   onClose: () => void;
   children: ReactNode;
 };
@@ -254,6 +261,8 @@ export type TDismissUserRiskResponse = {
 export type TGenerateTapResponse = {
   temporaryAccessPassId: string;
   temporaryAccessPassword: string;
+  lifetimeInMinutes?: number | null;
+  isUsableOnce?: boolean | null;
 };
 
 export type TVerifyIdentityReponse = {
