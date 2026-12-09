@@ -16,13 +16,25 @@ import { RefreshArrowIcon } from "@/components/ui/icons/refresh-arrow-icon";
 import { BlockedActionNotice } from "../blocked-action-notice";
 
 const PANEL_DESCRIPTION =
-  "Generate a one-time code to sign in on a new device without your regular credentials.";
+  "Generate a temporary code to sign in on a new device without your regular credentials.";
 const PANEL_DESCRIPTION_WITH_PASS =
   "Use this code to sign in on your new device. Once expired, you can generate a new pass.";
+const USAGE_DESCRIPTION_USABLE_ONCE = "The code can only be used once.";
+const USAGE_DESCRIPTION_USABLE_MULTIPLE_TIMES =
+  "The code can be used multiple times until it expires.";
 
 const PANEL_DESCRIPTION_WITH_EXPIRED_PASS =
   "This code has expired and can no longer be used. Generate a new pass to sign in on your new device.";
 const REMAINING_LIFETIME_REFRESH_INTERVAL_IN_MILLISECONDS = 15_000;
+
+// Whether a pass is usable once comes from the tenant's policy or the app configuration, so the
+// sentence is left out when Entra ID did not report it.
+const getUsageDescription = (isUsableOnce?: boolean) => {
+  if (isUsableOnce === undefined) {
+    return "";
+  }
+  return ` ${isUsableOnce ? USAGE_DESCRIPTION_USABLE_ONCE : USAGE_DESCRIPTION_USABLE_MULTIPLE_TIMES}`;
+};
 
 const formatLifetime = (lifetimeInMinutes: number) => {
   if (lifetimeInMinutes === 1) {
@@ -41,14 +53,13 @@ const getPanelDescriptionWithPass = (
   nowInMilliseconds: number,
   issuedAtInMilliseconds: number,
   lifetimeInMinutes?: number,
+  isUsableOnce?: boolean,
 ) => {
   if (!lifetimeInMinutes) {
-    return PANEL_DESCRIPTION_WITH_PASS;
+    return PANEL_DESCRIPTION_WITH_PASS + getUsageDescription(isUsableOnce);
   }
   const remainingInMilliseconds =
-    issuedAtInMilliseconds +
-    lifetimeInMinutes * 60_000 -
-    nowInMilliseconds;
+    issuedAtInMilliseconds + lifetimeInMinutes * 60_000 - nowInMilliseconds;
   if (remainingInMilliseconds <= 0) {
     return PANEL_DESCRIPTION_WITH_EXPIRED_PASS;
   }
@@ -57,7 +68,7 @@ const getPanelDescriptionWithPass = (
     <>
       Use this code to sign in on your new device. It is valid for{" "}
       <strong>{formatLifetime(remainingInMinutes)}</strong>. Once expired, you
-      can generate a new pass.
+      can generate a new pass.{getUsageDescription(isUsableOnce)}
     </>
   );
 };
@@ -121,6 +132,7 @@ export const CreateTapPanel = memo(function CreateTapPanel({
             id,
             password,
             lifetimeInMinutes: result.data?.lifetimeInMinutes ?? undefined,
+            isUsableOnce: result.data?.isUsableOnce ?? undefined,
             issuedAtInMilliseconds: Date.now(),
           });
           setNowInMilliseconds(Date.now());
@@ -328,6 +340,7 @@ export const CreateTapPanel = memo(function CreateTapPanel({
               nowInMilliseconds,
               tap.issuedAtInMilliseconds,
               tap.lifetimeInMinutes,
+              tap.isUsableOnce,
             )
           : tap.status === "revoking"
             ? PANEL_DESCRIPTION_WITH_PASS

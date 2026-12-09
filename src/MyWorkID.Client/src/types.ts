@@ -49,6 +49,7 @@ export type TapState =
       id: string;
       password: string;
       lifetimeInMinutes?: number;
+      isUsableOnce?: boolean;
       issuedAtInMilliseconds: number;
     };
 
@@ -261,6 +262,7 @@ export type TGenerateTapResponse = {
   temporaryAccessPassId: string;
   temporaryAccessPassword: string;
   lifetimeInMinutes?: number | null;
+  isUsableOnce?: boolean | null;
 };
 
 export type TVerifyIdentityReponse = {

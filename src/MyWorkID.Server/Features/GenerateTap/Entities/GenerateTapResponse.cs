@@ -17,15 +17,20 @@ namespace MyWorkID.Server.Features.GenerateTap.Entities
         [JsonPropertyName("lifetimeInMinutes")]
         public int? LifetimeInMinutes { get; set; }
 
+        [JsonPropertyName("isUsableOnce")]
+        public bool? IsUsableOnce { get; set; }
+
         public GenerateTapResponse(
             string temporaryAccessPassId,
             string temporaryAccessPassword,
-            int? lifetimeInMinutes
+            int? lifetimeInMinutes,
+            bool? isUsableOnce
         )
         {
             TemporaryAccessPassId = temporaryAccessPassId;
             TemporaryAccessPassword = temporaryAccessPassword;
             LifetimeInMinutes = lifetimeInMinutes;
+            IsUsableOnce = isUsableOnce;
         }
     }
 }

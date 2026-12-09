@@ -80,7 +80,8 @@ namespace MyWorkID.Server.Features.GenerateTap.Commands
                 new GenerateTapResponse(
                     tapResponse.Id,
                     tapResponse.TemporaryAccessPass,
-                    tapResponse.LifetimeInMinutes
+                    tapResponse.LifetimeInMinutes,
+                    tapResponse.IsUsableOnce
                 )
             );
         }
