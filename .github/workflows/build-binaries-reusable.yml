@@ -14,7 +14,7 @@ permissions:
 
 env:
   PROJECT_ROOT_DIRECTORY: "./src/MyWorkID.Server"
-  DOTNET_VERSION: "10.0.x"
+  DOTNET_VERSION: "11.0.x"
   APP_VERSION: ${{ inputs.version }}
 
 jobs:

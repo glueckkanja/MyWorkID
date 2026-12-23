@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 env:
-  DOTNET_CORE_VERSION: 10.0.x
+  DOTNET_CORE_VERSION: 11.0.x
 
 jobs:
   run-tests:
