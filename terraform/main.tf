@@ -62,7 +62,7 @@ resource "azurerm_linux_web_app" "backend" {
 
   site_config {
     application_stack {
-      dotnet_version = "10.0"
+      dotnet_version = "11.0"
     }
     minimum_tls_version = "1.2"
     always_on           = true
