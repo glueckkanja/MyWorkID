@@ -14,7 +14,7 @@ jobs:
       actions: read # Downloads the testResults artifact from the calling workflow run
       checks: write # Creates the check run that holds the test report
     steps:
-      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+      - uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         with:
           artifact: testResults
           name: test report
